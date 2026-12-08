@@ -257,7 +257,9 @@ void LpsolveSolver::set_time_limit(double secs)
   set_timeout(p_lprec, (long)std::ceil(secs));
 }
 
-void LpsolveSolver::set_gap_time_limit(double /*secs*/, double /*max_rel_gap*/)
+void LpsolveSolver::set_gap_time_limit(
+  double /*secs*/, double /*max_rel_gap*/, std::optional<double> /*max_abs_gap*/
+)
 {
   throw std::logic_error("set_gap_time_limit is not implemented for LPsolve yet.");
 }

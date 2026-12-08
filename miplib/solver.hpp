@@ -100,8 +100,11 @@ struct Solver
 
   void set_time_limit(double secs);
 
-  // Stop if after secs, the relative gap is less or equal than max_rel_gap
-  void set_gap_time_limit(double secs, double max_rel_gap);
+  // Stop if after secs, the relative gap is less or equal than max_rel_gap, or the
+  // absolute gap (in objective units) is less or equal than max_abs_gap.
+  void set_gap_time_limit(
+    double secs, double max_rel_gap, std::optional<double> max_abs_gap = std::nullopt
+  );
 
   void set_max_nr_solutions(std::size_t);
 
@@ -208,7 +211,9 @@ struct ISolver
 
   virtual void set_time_limit(double secs) = 0;
 
-  virtual void set_gap_time_limit(double secs, double max_rel_gap) = 0;
+  virtual void set_gap_time_limit(
+    double secs, double max_rel_gap, std::optional<double> max_abs_gap
+  ) = 0;
 
   virtual void set_max_nr_solutions(std::size_t) = 0;
 

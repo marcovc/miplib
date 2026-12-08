@@ -80,7 +80,9 @@ struct LpsolveSolver : detail::ISolver
   double infinity() const;
 
   void set_time_limit(double secs);
-  void set_gap_time_limit(double secs, double max_rel_gap);
+  void set_gap_time_limit(
+    double secs, double max_rel_gap, std::optional<double> max_abs_gap
+  );
   void set_max_nr_solutions(std::size_t);
   void set_stopper(std::function<bool()> const& stopper);
 

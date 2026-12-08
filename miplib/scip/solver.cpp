@@ -477,7 +477,9 @@ void ScipSolver::set_time_limit(double secs)
   SCIP_CALL_EXC(SCIPsetRealParam(p_env, "limits/time", secs));
 }
 
-void ScipSolver::set_gap_time_limit(double secs, double max_rel_gap)
+void ScipSolver::set_gap_time_limit(
+  double /*secs*/, double /*max_rel_gap*/, std::optional<double> /*max_abs_gap*/
+)
 {
   throw std::logic_error("set_gap_time_limit is not implemented for SCIP yet.");
 }

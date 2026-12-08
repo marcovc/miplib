@@ -253,10 +253,13 @@ void Solver::set_time_limit(double secs)
   p_impl->set_time_limit(secs);
 }
 
-// Stop if after secs, the relative gap is less or equal than max_rel_gap
-void Solver::set_gap_time_limit(double secs, double max_rel_gap)
+// Stop if after secs, the relative gap is less or equal than max_rel_gap, or the absolute
+// gap is less or equal than max_abs_gap.
+void Solver::set_gap_time_limit(
+  double secs, double max_rel_gap, std::optional<double> max_abs_gap
+)
 {
-  p_impl->set_gap_time_limit(secs, max_rel_gap);
+  p_impl->set_gap_time_limit(secs, max_rel_gap, max_abs_gap);
 }
 
 void Solver::set_max_nr_solutions(std::size_t max_nr_solutions)

@@ -494,7 +494,9 @@ void GurobiSolver::set_time_limit(double secs)
   model.set(GRB_DoubleParam_TimeLimit, secs);
 }
 
-void GurobiSolver::set_gap_time_limit(double secs, double max_rel_gap)
+void GurobiSolver::set_gap_time_limit(
+  double secs, double max_rel_gap, std::optional<double> max_abs_gap
+)
 {
   if (!p_callback)
   {
@@ -502,18 +504,19 @@ void GurobiSolver::set_gap_time_limit(double secs, double max_rel_gap)
     p_callback = std::make_unique<detail::GurobiCurrentStateHandle>();
     model.setCallback(p_callback.get());
   }
-  p_callback->add_stopper([max_rel_gap, secs, this]() {
+  p_callback->add_stopper([max_rel_gap, max_abs_gap, secs, this]() {
     auto runtime = p_callback->runtime();
     if (!runtime)
       return false;
     if (*runtime <= secs)
       return false;
 
-    auto cur_rel_gap = p_callback->gap();
-    if (!cur_rel_gap)
+    if (auto cur_rel_gap = p_callback->gap(); cur_rel_gap and *cur_rel_gap <= max_rel_gap)
+      return true;
+    if (!max_abs_gap)
       return false;
-
-    return *cur_rel_gap <= max_rel_gap;
+    auto cur_abs_gap = p_callback->abs_gap();
+    return cur_abs_gap and * cur_abs_gap <= *max_abs_gap;
   });
 }
 
@@ -688,6 +691,20 @@ std::optional<double> GurobiCurrentStateHandle::runtime() const
   if (where == GRB_CB_POLLING)
     return std::nullopt;
   return const_cast<GurobiCurrentStateHandle&>(*this).getDoubleInfo(GRB_CB_RUNTIME);
+}
+
+std::optional<double> GurobiCurrentStateHandle::abs_gap() const
+{
+  if (where != GRB_CB_MIP)
+    return std::nullopt;
+  auto bound =
+    const_cast<GurobiCurrentStateHandle&>(*this).getDoubleInfo(GRB_CB_MIP_OBJBND);
+  auto best =
+    const_cast<GurobiCurrentStateHandle&>(*this).getDoubleInfo(GRB_CB_MIP_OBJBST);
+  // No incumbent yet: best is GRB_INFINITY (minimize) or -GRB_INFINITY (maximize).
+  if (std::abs(best) >= GRB_INFINITY)
+    return std::nullopt;
+  return std::abs(bound - best);
 }
 
 std::optional<double> GurobiCurrentStateHandle::gap() const
